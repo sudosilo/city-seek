@@ -155,8 +155,8 @@
       fxItems = fxItems.filter(function (it) { return it.fx && now - it.fx.t0 < it.fx.dur; });
       bubbles = bubbles.filter(function (b) { return now - b.t0 < 1000; });
       var busy = anims.length || hint || fxItems.length || bubbles.length;
-      var ambient = active && world && world.live && cam.s >= 0.35 && !document.hidden;
-      if (dirty || busy || (ambient && now - lastR > 33)) { render(now); dirty = false; lastR = now; }
+      var ambient = active && world && world.live && (cam.s >= 0.35 || world.overlay) && !document.hidden; /* PURPLE EDIT: city life keeps moving when zoomed out, at a lower frame rate */
+      if (dirty || busy || (ambient && now - lastR > (cam.s < 0.35 ? 80 : 33))) { render(now); dirty = false; lastR = now; }
       if (tween || busy || ambient) raf = requestAnimationFrame(frame);
     }
 
@@ -204,6 +204,7 @@
         SP.bird(ctx, { col: m.o.col, belly: m.o.belly, flap: p.fly ? (Math.sin(now / 45 + m.off * 7) + 1) / 2 : -1 });
         ctx.restore();
       });
+      if (world.overlay) world.overlay(ctx, now, s, x0, y0, x1, y1, low); /* PURPLE EDIT: ambulance, plane shadow */
       ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.strokeRect(0, 0, world.W, world.H);
       if (showMarks) world.targets.forEach(function (tg) { if (!tg.found) return; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r + 9, 0, TAU); ctx.lineWidth = Math.max(2.5, 3 / s); ctx.strokeStyle = '#1f6fff'; ctx.stroke(); });
       if (hint) {

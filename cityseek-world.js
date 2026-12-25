@@ -323,6 +323,7 @@
     var person = personMaker(w, h, D);
     var spots = { walk: [], side: [], park: [], pond: [], roof: [], lot: [], indoor: [], sand: [], field: [], court: [] };
     var towers = [];
+    w.parks = []; w.plazas = []; w.bldgs = []; /* PURPLE EDIT */
 
     function spans(total) {
       var out = [], p = ST;
@@ -608,6 +609,8 @@
       for (var dg = 0; dg < ri(1, 3); dg++) { var dp = grassPoint(14); if (dp) spr('dog', dp.x, dp.y, rnd(0, TAU), { col: pick(['#2b2b2b', '#f4f4f4', '#d9b382', '#7a5230']), collar: pick(['#e63946', '#2d9a5f', null]) }, 3, 12); }
       for (var sp = 0; sp < 10; sp++) { var s = grassPoint(14); if (s) spots.park.push(s); }
       for (var sk = 0; sk < 4; sk++) spots.walk.push({ x: rnd(x0 + 20, x1 - 20), y: py + rnd(-6, 6) });
+      /* PURPLE EDIT: remember the park layout so the city life layer can mow lawns and run joggers */
+      w.parks.push({ x0: x0, y0: y0, x1: x1, y1: y1, px: px, py: py, PW: PW, pond: pond, blocked: blocked.slice(), trees: trees });
     }
 
     function plaza(x0, y0, x1, y1) {
@@ -680,10 +683,11 @@
       sidewalk(b[0], b[1], b[2], b[3]);
       var l = [b[0] + SW, b[1] + SW, b[2] - SW, b[3] - SW];
       if (typeOf[i] === 'park') park(l[0], l[1], l[2], l[3]);
-      else if (typeOf[i] === 'plaza') plaza(l[0], l[1], l[2], l[3]);
+      else if (typeOf[i] === 'plaza') { plaza(l[0], l[1], l[2], l[3]); w.plazas.push({ x0: l[0], y0: l[1], x1: l[2], y1: l[3] }); }
       else if (typeOf[i] === 'lot') lot(l[0], l[1], l[2], l[3]);
-      else bldg(l[0], l[1], l[2], l[3]);
+      else { bldg(l[0], l[1], l[2], l[3]); w.bldgs.push({ x0: l[0], y0: l[1], x1: l[2], y1: l[3] }); }
     });
+    w.blocks = blocks; w.streets = { VX: VX, HY: HY, BX: BX, BY: BY, ST: ST, SW: SW }; /* PURPLE EDIT */
 
     for (var ab = 0; ab < Math.round(46 * D.crowd); ab++) bird(pick(BIRDS));
 
@@ -741,6 +745,7 @@
     w.targets = targets.filter(function (t) { return !t.tower; });
     w.all = targets; w.towers = towers; w.towerTargets = towerTargets; w.movers = movers;
     w.meta = { D: D, chosen: chosen }; w.seed = seed; w.difficulty = dk;
+    if (window.CitySeekLife) { try { window.CitySeekLife.augment(w, seed); } catch (e) { if (window.console) console.warn('city life', e); } } /* PURPLE EDIT */
     return w;
   }
 
